@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dream House Builder 3D</title>
+    <script type="module" crossorigin src="/assets/index-CqpEvjT9.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DIRJh4wz.css">
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- START / WELCOME OVERLAY -->
+    <div id="welcome-overlay" class="overlay-backdrop">
+      <div class="welcome-card">
+        <div class="welcome-badge">3D ARCHITECTURAL &amp; LIFE SIMULATOR</div>
+        <h1>Dream House Builder <span>3D</span></h1>
+        <p class="welcome-sub">
+          Design, build, furnish, and walk inside your dream home across an open-world neighborhood with dynamic weather and day-night lighting.
+        </p>
+
+        <div class="welcome-modes">
+          <button id="start-creative-btn" class="mode-card active">
+            <div class="mode-icon">🎨</div>
+            <div class="mode-info">
+              <h3>Creative Mode</h3>
+              <p>Unlimited budget. Build freely on any plot with all items unlocked.</p>
+            </div>
+          </button>
+          <button id="start-career-btn" class="mode-card">
+            <div class="mode-icon">🏆</div>
+            <div class="mode-info">
+              <h3>Career Mode</h3>
+              <p>Start with $18,000, complete architectural missions, and earn rewards.</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="welcome-starter-row">
+          <label class="checkbox-pill">
+            <input type="checkbox" id="load-starter-checkbox" checked />
+            <span>Load starter Lakeside Cottage to explore or customize</span>
+          </label>
+        </div>
+
+        <div class="welcome-actions">
+          <button id="enter-world-btn" class="btn-primary btn-lg">Enter World &amp; Build</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN HUD -->
+    <div id="hud" class="hidden">
+      <!-- TOP BAR -->
+      <header class="top-bar glass">
+        <div class="brand-cluster">
+          <div class="brand-logo">🏡</div>
+          <div>
+            <div class="brand-title">Dream House Builder 3D</div>
+            <div class="brand-sub" id="hud-plot-label">Lakeside Meadow • 16×16m</div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation Buttons requested: Build, Buy, Decorate, Save, Settings, Play -->
+        <nav class="main-nav" aria-label="Primary Tools">
+          <button class="nav-btn active" data-tab="build" id="btn-tab-build">
+            <span class="nav-ico">🧱</span><span>Build</span>
+          </button>
+          <button class="nav-btn" data-tab="buy" id="btn-tab-buy">
+            <span class="nav-ico">🛋️</span><span>Buy</span>
+          </button>
+          <button class="nav-btn" data-tab="decorate" id="btn-tab-decorate">
+            <span class="nav-ico">🌳</span><span>Decorate</span>
+          </button>
+          <button class="nav-btn play-btn" data-tab="play" id="btn-tab-play">
+            <span class="nav-ico">▶️</span><span>Play</span>
+          </button>
+          <div class="nav-divider"></div>
+          <button class="nav-btn" id="btn-open-save">
+            <span class="nav-ico">💾</span><span>Save</span>
+          </button>
+          <button class="nav-btn" id="btn-open-settings">
+            <span class="nav-ico">⚙️</span><span>Settings</span>
+          </button>
+        </nav>
+
+        <!-- Right Status Cluster -->
+        <div class="status-cluster">
+          <button id="btn-mode-toggle" class="pill-btn" title="Switch Creative / Career Mode">
+            <span id="hud-mode-badge">🎨 Creative</span>
+          </button>
+          <div class="money-pill" id="hud-money-pill">
+            <span class="money-ico">💰</span>
+            <span id="hud-money">$∞</span>
+          </div>
+          <button id="btn-plot-modal" class="pill-btn" title="Select Plot & Resize">
+            📍 Plots
+          </button>
+        </div>
+      </header>
+
+      <!-- LEFT SIDEBAR: CATALOG & CUSTOMIZER -->
+      <aside id="catalog-panel" class="side-panel glass">
+        <div class="panel-header">
+          <h2 id="catalog-title">Build Structure</h2>
+          <div class="storey-switch" title="Switch Building Storey (Keys 1 / 2)">
+            <button id="btn-floor-1" class="storey-btn active">1F</button>
+            <button id="btn-floor-2" class="storey-btn">2F</button>
+          </div>
+        </div>
+
+        <div class="search-row">
+          <input type="text" id="catalog-search" placeholder="Search walls, sofas, pools..." />
+        </div>
+
+        <div id="category-pills" class="category-pills"></div>
+
+        <div id="catalog-grid" class="catalog-grid"></div>
+
+        <!-- Material / Paint Customizer -->
+        <div id="customizer-box" class="customizer-box">
+          <div class="customizer-header">
+            <span id="customizer-label">Customize Finish &amp; Color</span>
+          </div>
+          <div id="customizer-swatches" class="swatch-grid"></div>
+        </div>
+      </aside>
+
+      <!-- RIGHT FLOATING PANEL: ENVIRONMENT & CAREER MISSIONS -->
+      <aside class="right-stack">
+        <!-- Quick World & Camera Controls -->
+        <div class="mini-card glass">
+          <div class="mini-row">
+            <button id="btn-camera-toggle" class="action-chip wide" title="Toggle 3rd / 1st Person (Key V)">
+              🎥 <span id="camera-mode-label">3rd Person</span>
+            </button>
+            <button id="btn-focus-plot" class="action-chip" title="Center Camera on Plot">🎯</button>
+          </div>
+
+          <div class="env-controls">
+            <div class="env-label-row">
+              <span>☀️ Time: <strong id="time-display">10:30</strong></span>
+              <label class="mini-check">
+                <input type="checkbox" id="chk-auto-cycle" /> Auto
+              </label>
+            </div>
+            <input type="range" id="slider-time" min="0" max="24" step="0.25" value="10.5" />
+            <div class="time-presets">
+              <button data-time="6.5" title="Sunrise">🌅</button>
+              <button data-time="12.5" title="Noon">☀️</button>
+              <button data-time="18.2" title="Sunset">🌇</button>
+              <button data-time="22.5" title="Night">🌙</button>
+            </div>
+          </div>
+
+          <div class="weather-row">
+            <button class="weather-btn active" data-weather="clear" title="Clear Sky">☀️ Clear</button>
+            <button class="weather-btn" data-weather="rain" title="Rain">🌧️ Rain</button>
+            <button class="weather-btn" data-weather="storm" title="Thunderstorm">⛈️ Storm</button>
+            <button class="weather-btn" data-weather="snow" title="Snow">❄️ Snow</button>
+          </div>
+        </div>
+
+        <!-- Career Missions Panel (Visible in Career Mode or expandable) -->
+        <div id="missions-card" class="mini-card glass hidden">
+          <div class="mini-title-row">
+            <span>🏆 Career Missions</span>
+            <span id="mission-progress-count" class="badge">0/5</span>
+          </div>
+          <div id="missions-list" class="missions-list"></div>
+        </div>
+
+        <!-- House Valuation Summary -->
+        <div class="mini-card glass stats-card">
+          <div class="stat-item">
+            <span>House Value</span>
+            <strong id="stat-value">$0</strong>
+          </div>
+          <div class="stat-item">
+            <span>Objects</span>
+            <strong id="stat-count">0</strong>
+          </div>
+          <div class="stat-item">
+            <span>Grid Snap</span>
+            <button id="btn-snap-toggle" class="snap-btn">1.0m</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- BOTTOM ACTION BAR (Undo, Redo, Rotate, Move, Delete, Controls Hint) -->
+      <footer class="bottom-bar glass">
+        <div class="tool-actions">
+          <button id="btn-undo" class="tool-btn" title="Undo (Ctrl+Z)">↩️ Undo</button>
+          <button id="btn-redo" class="tool-btn" title="Redo (Ctrl+Y)">↪️ Redo</button>
+          <div class="nav-divider"></div>
+          <button id="btn-rotate" class="tool-btn" title="Rotate 90° (R)">🔄 Rotate</button>
+          <button id="btn-move" class="tool-btn" disabled title="Move Selected Object">✋ Move</button>
+          <button id="btn-delete" class="tool-btn danger" disabled title="Delete Selected (Del)">🗑️ Delete</button>
+          <button id="btn-cancel" class="tool-btn hidden" title="Cancel Placement (Esc)">✖️ Cancel</button>
+        </div>
+        <div class="controls-hint" id="controls-hint">
+          <span><strong>Click</strong> Place/Select</span> •
+          <span><strong>Drag</strong> Rotate Cam</span> •
+          <span><strong>WASD</strong> Move</span> •
+          <span><strong>Scroll</strong> Zoom</span> •
+          <span><strong>R</strong> Rotate Item</span>
+        </div>
+      </footer>
+
+      <!-- FIRST-PERSON CROSSHAIR -->
+      <div id="fps-crosshair" class="hidden">
+        <div class="crosshair-dot"></div>
+        <div class="fps-hint">Walk: WASD • Look: Drag (or Click Lock) • Interact: Click / E • Jump: Space • Exit 1st Person: V</div>
+      </div>
+
+      <!-- TOAST CONTAINER -->
+      <div id="toast-container"></div>
+    </div>
+
+    <!-- MODAL: PLOTS & HOUSE SIZE -->
+    <div id="modal-plots" class="modal-backdrop hidden">
+      <div class="modal-card glass">
+        <div class="modal-header">
+          <h2>📍 Select Land Plot &amp; Customize Size</h2>
+          <button class="modal-close" data-close="modal-plots">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">Choose a neighborhood plot for your build. Your current house travels with you when switching plots!</p>
+          <div id="plots-list" class="plots-grid"></div>
+
+          <h3 class="section-heading">Customize Buildable Plot Size</h3>
+          <div id="plot-sizes-list" class="sizes-row"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: SAVE & LOAD HOUSES -->
+    <div id="modal-save" class="modal-backdrop hidden">
+      <div class="modal-card glass">
+        <div class="modal-header">
+          <h2>💾 Save &amp; Load Houses</h2>
+          <button class="modal-close" data-close="modal-save">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="save-form">
+            <input type="text" id="save-name-input" placeholder="Enter house name (e.g. Lakefront Villa)..." maxlength="36" />
+            <button id="btn-save-slot" class="btn-primary">Save Current House</button>
+          </div>
+
+          <h3 class="section-heading">Saved Houses</h3>
+          <div id="saved-slots-list" class="saved-list"></div>
+
+          <h3 class="section-heading">Starter Blueprints &amp; Tools</h3>
+          <div class="blueprint-actions">
+            <button id="btn-load-cottage" class="btn-secondary">🏡 Load Cozy Cottage</button>
+            <button id="btn-load-villa" class="btn-secondary">🏛️ Load 2-Storey Villa</button>
+            <button id="btn-export-json" class="btn-secondary">⬇️ Export JSON</button>
+            <label class="btn-secondary file-btn">
+              ⬆️ Import JSON
+              <input type="file" id="input-import-json" accept=".json" hidden />
+            </label>
+            <button id="btn-clear-lot" class="btn-danger">🧹 Clear Lot</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: SETTINGS -->
+    <div id="modal-settings" class="modal-backdrop hidden">
+      <div class="modal-card glass">
+        <div class="modal-header">
+          <h2>⚙️ Simulator Settings</h2>
+          <button class="modal-close" data-close="modal-settings">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-row">
+            <div>
+              <strong>Realistic Shadows</strong>
+              <p>Soft dynamic sun &amp; moon shadows across buildings and trees</p>
+            </div>
+            <input type="checkbox" id="set-shadows" checked />
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Sound Effects</strong>
+              <p>Audio feedback for placing, rotating, doors, and missions</p>
+            </div>
+            <input type="checkbox" id="set-audio" checked />
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Building Grid Overlay</strong>
+              <p>Show placement alignment grid on the active land plot</p>
+            </div>
+            <input type="checkbox" id="set-grid" checked />
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Game Mode</strong>
+              <p>Switch between unlimited Creative and mission-based Career</p>
+            </div>
+            <select id="set-gamemode">
+              <option value="creative">Creative Mode (Unlimited)</option>
+              <option value="career">Career Mode (Missions)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Pointer Lock in 1st Person</strong>
+              <p>Lock mouse cursor inside canvas when clicking in 1st-Person mode</p>
+            </div>
+            <button id="btn-pointer-lock" class="btn-secondary">Enable Lock</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
